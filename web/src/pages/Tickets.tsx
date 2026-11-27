@@ -97,6 +97,10 @@ export default function Tickets() {
                 <td className="p-3">
                   <Pastilla className={colorEstado[f.status]}>{ESTADOS[f.status]}</Pastilla>
                   {f.resolution_type && <span className="ml-2 text-sm text-acero">{RESULTADOS[f.resolution_type as Resultado]}</span>}
+                  {f.status === 'EN_REVISION' && f.last_message_by === (esCentral ? 'TIENDA' : 'CENTRAL') && (
+                    <span className="mt-1 block text-sm font-bold text-esmalte">
+                      {esCentral ? '💬 La tienda ha respondido' : '💬 Tienes un mensaje'}</span>
+                  )}
                 </td>
               </tr>
             ))}

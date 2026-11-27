@@ -5,6 +5,7 @@ import { colorEstado, ESTADOS, ESTADOS_PRODUCTO, fecha, fechaHora, RESULTADOS } 
 import type { Incidencia, Resultado } from '../lib/tipos';
 import { useSesion } from '../auth/Sesion';
 import { AreaTexto, Aviso, Boton, EntregaTicket, Pastilla, Selector } from '../components/ui';
+import Conversacion from '../components/Conversacion';
 
 type Ficha = Incidencia & { stores: { code: string; name: string } | null; defect_types: { name: string } | null };
 type Evento = { id: number; event_type: string; message: string | null; created_at: string; user_id: string | null };
@@ -124,6 +125,9 @@ export default function DetalleTicket() {
             </div>
           )}
 
+          <Conversacion key={`${t.id}-${t.status}`} incidenciaId={t.id} soyCentral={esCentral}
+            abierta={t.status === 'EN_REVISION' && !t.deleted_at} />
+
           {t.status === 'RESUELTO' && (
             <div className="rounded-lg border-l-4 border-salvia bg-salvia-claro p-5">
               <h2 className="text-xl font-bold text-salvia">Respuesta: {t.resolution_type ? RESULTADOS[t.resolution_type as Resultado] : '—'}</h2>
@@ -139,12 +143,22 @@ export default function DetalleTicket() {
                 <option value="">Elige el resultado</option>
                 {Object.entries(RESULTADOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </Selector>
-              <AreaTexto id="respuesta" etiqueta="Respuesta para la tienda" required minLength={5} value={respuesta}
-                onChange={(e) => setRespuesta(e.target.value)} ayuda="Qué tiene que hacer la tienda con el cliente." />
+              <AreaTexto id="respuesta" etiqueta="Respuesta final para la tienda" required minLength={5} value={respuesta}
+                onChange={(e) => setRespuesta(e.target.value)}
+                ayuda={t.status === 'ABIERTO'
+                  ? 'Se envía al resolver. Si antes necesitas hablar con la tienda, pulsa «Pasar a revisión»: lo que hayas escrito aquí se le enviará como primer mensaje.'
+                  : 'Se envía al resolver el ticket. Para hablar con la tienda antes, usa la conversación.'} />
               <div className="flex flex-wrap gap-3">
                 <Boton type="submit" disabled={ocupado}>Resolver ticket</Boton>
                 {t.status === 'ABIERTO' && <Boton type="button" variante="secundario" disabled={ocupado}
-                  onClick={() => accion(() => supabase.rpc('cambiar_estado_incidencia', { p_id: t.id, p_estado: 'EN_REVISION' }), 'Ticket en revisión.')}>
+                  onClick={() => accion(async () => {
+                    const r = await supabase.rpc('cambiar_estado_incidencia', { p_id: t.id, p_estado: 'EN_REVISION' });
+                    if (r.error || !respuesta.trim()) return r;
+                    // Lo escrito en la respuesta no se pierde: se envía como primer mensaje a la tienda.
+                    const r2 = await supabase.rpc('enviar_mensaje', { p_id: t.id, p_texto: respuesta });
+                    if (!r2.error) setRespuesta('');
+                    return r2;
+                  }, respuesta.trim() ? 'Ticket en revisión. Tu texto se ha enviado a la tienda en la conversación.' : 'Ticket en revisión. Ya puedes hablar con la tienda en la conversación.')}>
                   Pasar a revisión</Boton>}
                 {t.status === 'EN_REVISION' && <Boton type="button" variante="discreto" disabled={ocupado}
                   onClick={() => accion(() => supabase.rpc('cambiar_estado_incidencia', { p_id: t.id, p_estado: 'ABIERTO' }), 'Ticket abierto de nuevo.')}>
