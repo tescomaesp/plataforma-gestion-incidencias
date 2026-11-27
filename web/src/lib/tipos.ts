@@ -19,4 +19,5 @@ export interface Incidencia {
   status: Estado; resolution_type: Resultado | null; resolution_text: string | null;
   resolved_by: string | null; resolved_at: string | null; is_historical: boolean; created_at: string;
   deleted_at: string | null; deleted_by: string | null; delete_reason: string | null;
+  last_message_by: 'CENTRAL' | 'TIENDA' | null; last_message_at: string | null;
 }
