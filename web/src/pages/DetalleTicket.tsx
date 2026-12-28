@@ -6,17 +6,32 @@ import type { Incidencia, Resultado } from '../lib/tipos';
 import { useSesion } from '../auth/Sesion';
 import { AreaTexto, Aviso, Boton, EntregaTicket, Pastilla, Selector } from '../components/ui';
 import Conversacion from '../components/Conversacion';
+import EditarIncidencia from '../components/EditarIncidencia';
 
 type Ficha = Incidencia & { stores: { code: string; name: string } | null; defect_types: { name: string } | null };
 type Evento = { id: number; event_type: string; message: string | null; created_at: string; user_id: string | null };
 const TEXTO_EVENTO: Record<string, string> = {
   CREADO: 'Ticket abierto', EN_REVISION: 'Pasa a revisión', REABIERTO: 'Vuelve a abierto',
   RESUELTO: 'Resuelto', IMPORTADO: 'Importado de incidencias antiguas',
-  BORRADO: 'Borrada', RESTAURADO: 'Restaurada',
+  BORRADO: 'Borrada', RESTAURADO: 'Restaurada', EDITADO: 'Datos editados',
 };
 
 function Dato({ titulo, children }: { titulo: string; children: ReactNode }) {
   return <div><dt className="text-sm text-acero">{titulo}</dt><dd className="font-bold">{children}</dd></div>;
+}
+
+/** Lista los campos cambiados en una edición: "Campo: antes → después". */
+function CambiosEdicion({ json }: { json: string }) {
+  let cambios: Record<string, [unknown, unknown]> = {};
+  try { cambios = JSON.parse(json); } catch { return null; }
+  const v = (x: unknown) => (x === null || x === undefined || x === '' ? '(vacío)' : String(x));
+  return (
+    <ul className="mt-1 text-sm">
+      {Object.entries(cambios).map(([campo, [antes, despues]]) => (
+        <li key={campo}><span className="font-bold">{campo}:</span> <span className="text-acero line-through">{v(antes)}</span> → {v(despues)}</li>
+      ))}
+    </ul>
+  );
 }
 
 export default function DetalleTicket() {
@@ -32,6 +47,7 @@ export default function DetalleTicket() {
   const [resultado, setResultado] = useState('');
   const [respuesta, setRespuesta] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [editando, setEditando] = useState(false);
 
   const cargar = useCallback(async () => {
     const { data, error } = await supabase.from('incidents').select('*, stores(code, name), defect_types(name)').eq('id', Number(id)).maybeSingle();
@@ -93,7 +109,16 @@ export default function DetalleTicket() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
+          {editando ? (
+            <EditarIncidencia t={t} alCancelar={() => setEditando(false)}
+              alGuardar={async (resumen) => { setEditando(false); setError(null); setOk(resumen); await cargar(); }} />
+          ) : (
           <div className="rounded-lg border border-linea bg-white p-5">
+            {esAdmin && !t.deleted_at && (
+              <div className="mb-3 flex justify-end">
+                <Boton variante="secundario" onClick={() => { setOk(null); setEditando(true); }}>Editar datos</Boton>
+              </div>
+            )}
             <dl className="grid gap-4 sm:grid-cols-2">
               <Dato titulo="Tienda">{t.stores?.code} · {t.stores?.name}</Dato>
               <Dato titulo="Producto">
@@ -114,6 +139,7 @@ export default function DetalleTicket() {
               <dd className="whitespace-pre-wrap">{t.reason}</dd>
             </div>
           </div>
+          )}
 
           {fotos.length > 0 && (
             <div className="flex flex-wrap gap-3">
@@ -185,6 +211,7 @@ export default function DetalleTicket() {
               <li key={e.id} className="border-l-2 border-esmalte pl-3">
                 <p className="font-bold">{TEXTO_EVENTO[e.event_type] ?? e.event_type}
                   {e.event_type === 'RESUELTO' && e.message && ` · ${RESULTADOS[e.message as Resultado] ?? e.message}`}</p>
+                {e.event_type === 'EDITADO' && e.message && <CambiosEdicion json={e.message} />}
                 <p className="text-sm text-acero">{fechaHora(e.created_at)}{e.user_id && usuarios[e.user_id] ? ` · ${usuarios[e.user_id]}` : ''}</p>
               </li>
             ))}
