@@ -130,7 +130,8 @@ export default function DetalleTicket() {
               <Dato titulo="Tipo de defecto">{t.defect_types?.name ?? '—'}</Dato>
               <Dato titulo="Fechas">Compra {fecha(t.purchase_date)} · Incidencia {fecha(t.incident_date)}</Dato>
               <Dato titulo="Cliente">{t.customer_full_name}</Dato>
-              <Dato titulo="Contacto">{[t.customer_email, t.customer_phone].filter(Boolean).join(' · ') || '—'}</Dato>
+              <Dato titulo="Contacto">{[t.customer_phone, t.customer_email].filter(Boolean).join(' · ') || '—'}</Dato>
+              <Dato titulo="DNI">{t.customer_dni ?? '—'}</Dato>
               <Dato titulo="Ticket de compra">{t.is_historical ? '—' : <EntregaTicket entregado={t.receipt_confirmed} />}</Dato>
               <Dato titulo="Abierto">{fechaHora(t.created_at)}</Dato>
             </dl>

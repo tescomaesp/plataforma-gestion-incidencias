@@ -5,7 +5,7 @@ import { comprimirFoto } from '../lib/fotos';
 import { ESTADOS_PRODUCTO, hoyISO } from '../lib/formato';
 import type { Producto, Tienda, TipoDefecto } from '../lib/tipos';
 import { useSesion } from '../auth/Sesion';
-import { AreaTexto, Aviso, Boton, Campo, Selector } from '../components/ui';
+import { AreaTexto, Aviso, Boton, Campo, Obligatorio, Selector } from '../components/ui';
 
 const MAX_FOTOS = 6;
 
@@ -80,6 +80,7 @@ export default function NuevoTicket() {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [telefono, setTelefono] = useState('');
+  const [dni, setDni] = useState('');
   const [compra, setCompra] = useState('');
   const [incidencia, setIncidencia] = useState(hoyISO());
   const [ticketCompra, setTicketCompra] = useState<'' | 'si' | 'no'>('');
@@ -129,7 +130,7 @@ export default function NuevoTicket() {
           product_description: fueraCatalogo ? descManual : undefined,
           defect_type_id: Number(tipo) || null,
           reason: motivo,
-          customer_full_name: nombre, customer_email: correo, customer_phone: telefono,
+          customer_full_name: nombre, customer_email: correo, customer_phone: telefono, customer_dni: dni,
           purchase_date: compra, incident_date: incidencia,
           receipt_confirmed: ticketCompra === 'si', gdpr_consent: rgpd,
           fotos: rutas,
@@ -149,7 +150,7 @@ export default function NuevoTicket() {
     <form onSubmit={enviar} className="flex max-w-3xl flex-col gap-6">
       <div>
         <h1 className="text-3xl font-bold">Nuevo ticket de incidencia</h1>
-        <p className="text-acero">Todos los campos son obligatorios, salvo el correo del cliente (aunque es recomendable).</p>
+        <p className="text-acero">Los campos marcados con <span className="font-bold text-esmalte">*</span> son obligatorios. El correo es recomendable y el DNI, opcional.</p>
       </div>
       {error && <Aviso tipo="error">{error}</Aviso>}
 
@@ -164,7 +165,7 @@ export default function NuevoTicket() {
           <p><span className="font-bold">Tienda:</span> {tienda?.code} · {tienda?.name}</p>
         )}
         <div className="flex flex-col gap-1">
-          <label htmlFor="buscar-producto" className="font-bold">Número de referencia</label>
+          <label htmlFor="buscar-producto" className="font-bold">Número de referencia<Obligatorio /></label>
           {!fueraCatalogo && <BuscadorProducto elegido={producto} alElegir={setProducto} />}
           <label className="mt-1 flex items-center gap-2 text-acero">
             <input type="checkbox" className="size-5 accent-esmalte" checked={fueraCatalogo}
@@ -185,7 +186,7 @@ export default function NuevoTicket() {
         <AreaTexto id="motivo" etiqueta="Motivo" required minLength={10} value={motivo} onChange={(e) => setMotivo(e.target.value)}
           ayuda="Qué le pasa al producto y cuándo empezó a fallar, según el cliente." />
         <div className="flex flex-col gap-2">
-          <span className="font-bold">Fotos del producto ({fotos.length} de {MAX_FOTOS})</span>
+          <span className="font-bold">Fotos del producto<Obligatorio /> ({fotos.length} de {MAX_FOTOS}, mínimo 1)</span>
           <div className="flex flex-wrap gap-3">
             {fotos.map((f, i) => (
               <div key={f.url} className="relative">
@@ -212,12 +213,14 @@ export default function NuevoTicket() {
           <Campo id="telefono" etiqueta="Teléfono" type="tel" required value={telefono} onChange={(e) => setTelefono(e.target.value)} />
           <Campo id="correo" etiqueta="Correo electrónico (recomendable)" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
         </div>
+        <Campo id="dni" etiqueta="DNI / NIE (opcional)" value={dni} maxLength={20} autoCapitalize="characters"
+          onChange={(e) => setDni(e.target.value)} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo id="compra" etiqueta="Fecha de compra" type="date" required max={incidencia || hoyISO()} value={compra} onChange={(e) => setCompra(e.target.value)} />
           <Campo id="incidencia" etiqueta="Fecha de la incidencia" type="date" required min={compra || undefined} max={hoyISO()} value={incidencia} onChange={(e) => setIncidencia(e.target.value)} />
         </div>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 font-bold">¿El cliente entrega el ticket de compra?</legend>
+          <legend className="mb-1 font-bold">¿El cliente entrega el ticket de compra?<Obligatorio /></legend>
           <div className="flex flex-wrap gap-3">
             {([['si', 'Sí, entrega ticket', 'border-salvia bg-salvia-claro text-salvia'], ['no', 'No entrega ticket', 'border-tomate bg-tomate-claro text-tomate']] as const).map(([v, txt, activo]) => (
               <label key={v} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-2 px-4 font-bold ${ticketCompra === v ? activo : 'border-linea bg-white'}`}>
@@ -230,7 +233,7 @@ export default function NuevoTicket() {
         </fieldset>
         <label className="flex items-start gap-3">
           <input type="checkbox" required className="mt-1 size-5 shrink-0 accent-esmalte" checked={rgpd} onChange={(e) => setRgpd(e.target.checked)} />
-          <span><strong>Obligatorio:</strong> el cliente acepta que sus datos se usen para gestionar esta garantía (RGPD).</span>
+          <span>El cliente acepta que sus datos se usen para gestionar esta garantía (RGPD).<Obligatorio /></span>
         </label>
       </fieldset>
 

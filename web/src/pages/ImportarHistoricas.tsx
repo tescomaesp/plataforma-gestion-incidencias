@@ -16,6 +16,7 @@ const COLUMNAS = [
   ['Cliente', 'cliente', 'Obligatorio: nombre del cliente.'],
   ['Correo', 'correo', 'Opcional.'],
   ['Teléfono', 'telefono', 'Opcional.'],
+  ['DNI', 'dni', 'Opcional.'],
   ['Resultado', 'resultado', 'Cambio, No cubre, Reparación, Compensación, Vale tienda o Reembolso. Vacío = sigue abierta.'],
   ['Respuesta', 'respuesta', 'Opcional.'],
 ] as const;
@@ -24,7 +25,7 @@ const ALIAS: Record<string, string> = {
   fecha: 'fecha_incidencia', fecha_compra: 'fecha_compra', fecha_de_compra: 'fecha_compra', referencia: 'sku', sku: 'sku',
   producto: 'producto', descripcion: 'producto', tipo_defecto: 'tipo_defecto', tipo_de_defecto: 'tipo_defecto', defecto: 'tipo_defecto',
   motivo: 'motivo', cliente: 'cliente', nombre: 'cliente', nombre_cliente: 'cliente', correo: 'correo', email: 'correo',
-  telefono: 'telefono', resultado: 'resultado', respuesta: 'respuesta',
+  telefono: 'telefono', dni: 'dni', nie: 'dni', dni_nie: 'dni', resultado: 'resultado', respuesta: 'respuesta',
 };
 interface Resumen { total: number; validas: number; errores: number; detalle_errores: { fila: number; error: string }[] }
 
@@ -49,8 +50,8 @@ export default function ImportarHistoricas() {
       supabase.from('defect_types').select('*').eq('active', true).order('sort'),
     ]);
     await descargarExcel('plantilla_incidencias_antiguas.xlsx', [
-      { nombre: 'Incidencias', columnas: COLUMNAS.map(([t, k]) => ({ titulo: t, ancho: k === 'motivo' || k === 'respuesta' ? 40 : 18, texto: k === 'sku' || k === 'telefono' })),
-        filas: [['T01', '15/03/2025', '02/01/2025', '12307', '', 'Rotura', 'Asa rota al sacarla de la caja', 'Nombre Apellido', 'cliente@ejemplo.es', '', 'Cambio', 'Se cambia por una nueva']] },
+      { nombre: 'Incidencias', columnas: COLUMNAS.map(([t, k]) => ({ titulo: t, ancho: k === 'motivo' || k === 'respuesta' ? 40 : 18, texto: k === 'sku' || k === 'telefono' || k === 'dni' })),
+        filas: [['T01', '15/03/2025', '02/01/2025', '12307', '', 'Rotura', 'Asa rota al sacarla de la caja', 'Nombre Apellido', 'cliente@ejemplo.es', '', '', 'Cambio', 'Se cambia por una nueva']] },
       { nombre: 'Instrucciones', columnas: [{ titulo: 'Columna', ancho: 20 }, { titulo: 'Qué poner', ancho: 90 }],
         filas: [
           ...COLUMNAS.map(([t, , d]) => [t, d]),

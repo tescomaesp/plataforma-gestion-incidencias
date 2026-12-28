@@ -111,7 +111,7 @@ export default function Panel() {
         if (error) throw error;
         for (const i of data ?? []) detalle.push([
           i.number, i.stores?.code, i.stores?.name, i.incident_date, i.purchase_date, i.sku, i.product_description,
-          i.defect_types?.name, i.reason, i.customer_full_name, i.customer_email, i.customer_phone,
+          i.defect_types?.name, i.reason, i.customer_full_name, i.customer_dni, i.customer_email, i.customer_phone,
           ESTADOS[i.status as Estado], i.resolution_type ? RESULTADOS[i.resolution_type as Resultado] : '', i.resolution_text,
           i.resolved_at ? fecha(i.resolved_at) : '', i.is_historical ? 'Sí' : 'No',
         ]);
@@ -134,7 +134,7 @@ export default function Panel() {
         { nombre: 'Incidencias', columnas: [
           { titulo: 'Nº' }, { titulo: 'Código tienda' }, { titulo: 'Tienda', ancho: 25 }, { titulo: 'Fecha incidencia' }, { titulo: 'Fecha compra' },
           { titulo: 'Referencia', texto: true }, { titulo: 'Producto', ancho: 40 }, { titulo: 'Tipo de defecto', ancho: 22 }, { titulo: 'Motivo', ancho: 50 },
-          { titulo: 'Cliente', ancho: 25 }, { titulo: 'Correo', ancho: 28 }, { titulo: 'Teléfono', texto: true }, { titulo: 'Estado' },
+          { titulo: 'Cliente', ancho: 25 }, { titulo: 'DNI', texto: true }, { titulo: 'Correo', ancho: 28 }, { titulo: 'Teléfono', texto: true }, { titulo: 'Estado' },
           { titulo: 'Resultado' }, { titulo: 'Respuesta', ancho: 50 }, { titulo: 'Fecha resolución' }, { titulo: 'Importada' },
         ], filas: detalle },
         ...(esCentral && borradas.length ? [{ nombre: 'Borradas', columnas: [{ titulo: 'Nº' }, { titulo: 'Tienda', ancho: 25 },
