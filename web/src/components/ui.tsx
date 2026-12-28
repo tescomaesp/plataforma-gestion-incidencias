@@ -24,7 +24,7 @@ export function Campo({ etiqueta, ayuda, id, ...p }:
   InputHTMLAttributes<HTMLInputElement> & { etiqueta: string; ayuda?: string; id: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-bold">{etiqueta}</label>
+      <label htmlFor={id} className="font-bold">{etiqueta}{p.required && <Obligatorio />}</label>
       <input
         id={id}
         {...p}
@@ -82,11 +82,16 @@ export function PasswordTemporal({ usuario, password }: { usuario: string; passw
   );
 }
 
+/** Asterisco rojo de campo obligatorio. */
+export function Obligatorio() {
+  return <span className="ml-0.5 text-esmalte" aria-hidden="true" title="Obligatorio">*</span>;
+}
+
 export function Selector({ etiqueta, id, children, ...p }:
   React.SelectHTMLAttributes<HTMLSelectElement> & { etiqueta: string; id: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-bold">{etiqueta}</label>
+      <label htmlFor={id} className="font-bold">{etiqueta}{p.required && <Obligatorio />}</label>
       <select id={id} {...p}
         className="min-h-11 rounded-md border border-linea bg-white px-3 text-lg focus:border-esmalte focus:outline-none focus:ring-2 focus:ring-esmalte/30">
         {children}
@@ -99,7 +104,7 @@ export function AreaTexto({ etiqueta, ayuda, id, ...p }:
   React.TextareaHTMLAttributes<HTMLTextAreaElement> & { etiqueta: string; ayuda?: string; id: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-bold">{etiqueta}</label>
+      <label htmlFor={id} className="font-bold">{etiqueta}{p.required && <Obligatorio />}</label>
       <textarea id={id} rows={4} {...p}
         className="rounded-md border border-linea bg-white px-3 py-2 text-lg focus:border-esmalte focus:outline-none focus:ring-2 focus:ring-esmalte/30" />
       {ayuda && <p className="text-sm text-acero">{ayuda}</p>}

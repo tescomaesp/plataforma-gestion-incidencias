@@ -13,6 +13,7 @@ export default function EditarIncidencia({ t, alGuardar, alCancelar }:
   const [nombre, setNombre] = useState(t.customer_full_name);
   const [telefono, setTelefono] = useState(t.customer_phone ?? '');
   const [correo, setCorreo] = useState(t.customer_email ?? '');
+  const [dni, setDni] = useState(t.customer_dni ?? '');
   const [compra, setCompra] = useState(t.purchase_date ?? '');
   const [incidencia, setIncidencia] = useState(t.incident_date);
   const [sku, setSku] = useState(t.sku);
@@ -34,6 +35,7 @@ export default function EditarIncidencia({ t, alGuardar, alCancelar }:
     if (nombre.trim() !== t.customer_full_name) d.customer_full_name = nombre;
     if (telefono.trim() !== (t.customer_phone ?? '')) d.customer_phone = telefono;
     if (correo.trim().toLowerCase() !== (t.customer_email ?? '')) d.customer_email = correo;
+    if (dni.trim().toUpperCase() !== (t.customer_dni ?? '')) d.customer_dni = dni;
     if (compra !== (t.purchase_date ?? '')) d.purchase_date = compra;
     if (incidencia !== t.incident_date) d.incident_date = incidencia;
     if (sku.trim().toUpperCase() !== t.sku) d.sku = sku;
@@ -63,6 +65,7 @@ export default function EditarIncidencia({ t, alGuardar, alCancelar }:
         <Campo id="ed-telefono" etiqueta="Teléfono" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
         <Campo id="ed-correo" etiqueta="Correo electrónico" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
       </div>
+      <Campo id="ed-dni" etiqueta="DNI / NIE" value={dni} maxLength={20} onChange={(e) => setDni(e.target.value)} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo id="ed-compra" etiqueta="Fecha de compra" type="date" value={compra} onChange={(e) => setCompra(e.target.value)} />
         <Campo id="ed-incidencia" etiqueta="Fecha de la incidencia" type="date" required value={incidencia} onChange={(e) => setIncidencia(e.target.value)} />
