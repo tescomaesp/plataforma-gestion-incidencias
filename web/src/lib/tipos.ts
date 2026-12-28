@@ -14,7 +14,7 @@ export interface Incidencia {
   id: number; number: string; store_id: number; created_by: string | null;
   sku: string; product_description: string; in_catalog: boolean; product_status_at_creation: EstadoProducto | null;
   defect_type_id: number | null; reason: string;
-  customer_full_name: string; customer_email: string | null; customer_phone: string | null;
+  customer_full_name: string; customer_email: string | null; customer_phone: string | null; customer_dni: string | null;
   purchase_date: string | null; incident_date: string; receipt_confirmed: boolean; gdpr_consent: boolean;
   status: Estado; resolution_type: Resultado | null; resolution_text: string | null;
   resolved_by: string | null; resolved_at: string | null; is_historical: boolean; created_at: string;
